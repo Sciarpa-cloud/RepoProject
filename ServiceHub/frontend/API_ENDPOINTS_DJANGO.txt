@@ -1,0 +1,462 @@
+================================================================================
+LISTA ENDPOINT API DJANGO RICHIESTI DAL FRONTEND
+================================================================================
+
+Il frontend React è configurato per chiamare queste API.
+Tutte le chiamate iniziano con il prefisso: /api/
+
+IMPORTANTE:
+- Il frontend usa JWT Bearer token per autenticazione
+- Il token viene salvato in localStorage dopo il login
+- Ogni richiesta protetta include: Authorization: Bearer <token>
+
+================================================================================
+1. AUTENTICAZIONE
+================================================================================
+
+POST   /api/auth/register/
+Descrizione: Registrazione nuovo utente
+Body (JSON):
+{
+  "email": "user@example.com",
+  "password": "password123",
+  "firstName": "Mario",
+  "lastName": "Rossi",
+  "role": "customer"  // Valori: customer, host, mechanic
+}
+Response (201):
+{
+  "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+  "user": {
+    "id": 1,
+    "email": "user@example.com",
+    "firstName": "Mario",
+    "lastName": "Rossi",
+    "role": "customer"
+  }
+}
+
+---
+
+POST   /api/auth/login/
+Descrizione: Login utente esistente
+Body (JSON):
+{
+  "email": "user@example.com",
+  "password": "password123"
+}
+Response (200):
+{
+  "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+  "user": {
+    "id": 1,
+    "email": "user@example.com",
+    "firstName": "Mario",
+    "lastName": "Rossi",
+    "role": "customer"
+  }
+}
+
+================================================================================
+2. PROPERTIES (Servizio Booking)
+================================================================================
+
+GET    /api/properties/
+Descrizione: Lista tutte le proprietà disponibili
+Headers: (opzionale) Authorization: Bearer <token>
+Response (200):
+[
+  {
+    "id": 1,
+    "title": "Appartamento Vista Mare",
+    "description": "Bellissimo appartamento con vista panoramica",
+    "location": "Rimini, Italia",
+    "pricePerNight": 89.00,
+    "images": ["https://example.com/img1.jpg", "https://example.com/img2.jpg"],
+    "bedrooms": 2,
+    "bathrooms": 1,
+    "maxGuests": 4,
+    "amenities": ["WiFi", "Aria Condizionata", "Cucina", "Parcheggio"],
+    "rating": 4.5,
+    "reviewCount": 23,
+    "host": {
+      "id": 5,
+      "name": "Giuseppe Bianchi",
+      "avatar": "https://example.com/avatar.jpg"
+    },
+    "isLiked": false  // true se l'utente ha messo like (solo se autenticato)
+  },
+  // ... altre proprietà
+]
+
+---
+
+GET    /api/properties/{id}/
+Descrizione: Dettagli di una singola proprietà
+Headers: (opzionale) Authorization: Bearer <token>
+Response (200):
+{
+  "id": 1,
+  "title": "Appartamento Vista Mare",
+  "description": "Descrizione completa...",
+  "location": "Rimini, Italia",
+  "pricePerNight": 89.00,
+  "images": ["url1", "url2", "url3"],
+  "bedrooms": 2,
+  "bathrooms": 1,
+  "maxGuests": 4,
+  "amenities": ["WiFi", "Aria Condizionata", "Cucina", "Parcheggio"],
+  "rating": 4.5,
+  "reviewCount": 23,
+  "host": {
+    "id": 5,
+    "name": "Giuseppe Bianchi",
+    "email": "host@example.com",
+    "avatar": "https://example.com/avatar.jpg",
+    "joinedDate": "2023-01-15"
+  },
+  "isLiked": false,
+  "likeCount": 45
+}
+
+---
+
+POST   /api/properties/{id}/like/
+Descrizione: Like/Unlike proprietà (toggle)
+Headers: Authorization: Bearer <token> (RICHIESTO)
+Body: Nessuno
+Response (200):
+{
+  "isLiked": true,  // Stato dopo il toggle
+  "likeCount": 46
+}
+
+---
+
+GET    /api/properties/{id}/comments/
+Descrizione: Lista commenti di una proprietà
+Headers: (opzionale) Authorization: Bearer <token>
+Response (200):
+[
+  {
+    "id": 1,
+    "user": {
+      "id": 3,
+      "name": "Maria Verdi",
+      "avatar": "https://example.com/avatar.jpg"
+    },
+    "content": "Ottimo appartamento!",
+    "createdAt": "2024-10-15T10:30:00Z"
+  },
+  // ... altri commenti
+]
+
+---
+
+POST   /api/properties/{id}/comments/
+Descrizione: Aggiungi commento a proprietà
+Headers: Authorization: Bearer <token> (RICHIESTO)
+Body (JSON):
+{
+  "content": "Bellissima esperienza!"
+}
+Response (201):
+{
+  "id": 10,
+  "user": {
+    "id": 1,
+    "name": "Mario Rossi",
+    "avatar": "https://example.com/avatar.jpg"
+  },
+  "content": "Bellissima esperienza!",
+  "createdAt": "2024-10-22T14:20:00Z"
+}
+
+---
+
+GET    /api/properties/{id}/reviews/
+Descrizione: Lista recensioni di una proprietà
+Headers: (opzionale) Authorization: Bearer <token>
+Response (200):
+[
+  {
+    "id": 1,
+    "user": {
+      "id": 3,
+      "name": "Maria Verdi",
+      "avatar": "https://example.com/avatar.jpg"
+    },
+    "rating": 5,
+    "comment": "Esperienza fantastica! Tornerò sicuramente.",
+    "createdAt": "2024-10-10T09:15:00Z"
+  },
+  // ... altre recensioni
+]
+
+---
+
+POST   /api/properties/{id}/reviews/
+Descrizione: Aggiungi recensione a proprietà
+Headers: Authorization: Bearer <token> (RICHIESTO)
+Body (JSON):
+{
+  "rating": 5,  // Valore da 1 a 5
+  "comment": "Ottimo soggiorno!"
+}
+Response (201):
+{
+  "id": 15,
+  "user": {
+    "id": 1,
+    "name": "Mario Rossi",
+    "avatar": "https://example.com/avatar.jpg"
+  },
+  "rating": 5,
+  "comment": "Ottimo soggiorno!",
+  "createdAt": "2024-10-22T14:25:00Z"
+}
+
+================================================================================
+3. CARS (Servizio Rentals - Noleggio Auto)
+================================================================================
+
+GET    /api/cars/
+Descrizione: Lista tutte le auto disponibili per noleggio
+Headers: (opzionale) Authorization: Bearer <token>
+Query params (opzionali):
+  - type: "sedan" | "suv" | "luxury" | "electric"
+  - priceMin: 20
+  - priceMax: 150
+  - seats: 5
+  - transmission: "automatic" | "manual"
+
+Response (200):
+[
+  {
+    "id": 1,
+    "brand": "Fiat",
+    "model": "500",
+    "year": 2023,
+    "type": "sedan",
+    "pricePerDay": 35.00,
+    "image": "https://example.com/car.jpg",
+    "seats": 4,
+    "transmission": "manual",
+    "fuelType": "gasoline",
+    "features": ["Bluetooth", "A/C", "GPS"],
+    "rating": 4.3,
+    "available": true
+  },
+  // ... altre auto
+]
+
+---
+
+GET    /api/cars/{id}/
+Descrizione: Dettagli di una singola auto
+Headers: (opzionale) Authorization: Bearer <token>
+Response (200):
+{
+  "id": 1,
+  "brand": "Fiat",
+  "model": "500",
+  "year": 2023,
+  "type": "sedan",
+  "pricePerDay": 35.00,
+  "image": "https://example.com/car.jpg",
+  "seats": 4,
+  "transmission": "manual",
+  "fuelType": "gasoline",
+  "features": ["Bluetooth", "A/C", "GPS"],
+  "rating": 4.3,
+  "reviewCount": 18,
+  "available": true,
+  "description": "Compatta e perfetta per la città"
+}
+
+================================================================================
+4. BOOKINGS (Prenotazioni)
+================================================================================
+
+POST   /api/bookings/properties/
+Descrizione: Prenota una proprietà
+Headers: Authorization: Bearer <token> (RICHIESTO)
+Body (JSON):
+{
+  "propertyId": 1,
+  "checkIn": "2024-11-01",
+  "checkOut": "2024-11-05",
+  "guests": 2
+}
+Response (201):
+{
+  "id": 10,
+  "propertyId": 1,
+  "checkIn": "2024-11-01",
+  "checkOut": "2024-11-05",
+  "guests": 2,
+  "totalPrice": 356.00,
+  "status": "confirmed"
+}
+
+---
+
+POST   /api/bookings/cars/
+Descrizione: Noleggia un'auto
+Headers: Authorization: Bearer <token> (RICHIESTO)
+Body (JSON):
+{
+  "carId": 1,
+  "pickupDate": "2024-11-01",
+  "returnDate": "2024-11-05",
+  "pickupLocation": "Aeroporto Roma Fiumicino",
+  "returnLocation": "Aeroporto Roma Fiumicino"
+}
+Response (201):
+{
+  "id": 15,
+  "carId": 1,
+  "pickupDate": "2024-11-01",
+  "returnDate": "2024-11-05",
+  "pickupLocation": "Aeroporto Roma Fiumicino",
+  "returnLocation": "Aeroporto Roma Fiumicino",
+  "totalPrice": 140.00,
+  "status": "confirmed"
+}
+
+================================================================================
+5. GARAGE (Gestione Veicoli e Servizi)
+================================================================================
+
+GET    /api/garage/vehicles/
+Descrizione: Lista veicoli dell'utente
+Headers: Authorization: Bearer <token> (RICHIESTO)
+Response (200):
+[
+  {
+    "id": 1,
+    "make": "Volkswagen",
+    "model": "Golf",
+    "year": 2020,
+    "plate": "AB123CD",
+    "vin": "WVWZZZ1KZBW123456"
+  },
+  // ... altri veicoli
+]
+
+---
+
+GET    /api/garage/service-records/
+Descrizione: Storico servizi effettuati sui veicoli dell'utente
+Headers: Authorization: Bearer <token> (RICHIESTO)
+Response (200):
+[
+  {
+    "id": 1,
+    "vehicleId": 1,
+    "serviceType": "Tagliando",
+    "date": "2024-09-15",
+    "mileage": 45000,
+    "cost": 250.00,
+    "description": "Cambio olio e filtri",
+    "mechanic": "Officina Mario Rossi"
+  },
+  // ... altri servizi
+]
+
+---
+
+POST   /api/garage/bookings/
+Descrizione: Prenota servizio garage
+Headers: Authorization: Bearer <token> (RICHIESTO)
+Body (JSON):
+{
+  "vehicleId": 1,
+  "serviceType": "Tagliando",
+  "preferredDate": "2024-11-10",
+  "notes": "Controllare anche i freni"
+}
+Response (201):
+{
+  "id": 20,
+  "vehicleId": 1,
+  "serviceType": "Tagliando",
+  "scheduledDate": "2024-11-10",
+  "status": "pending",
+  "notes": "Controllare anche i freni"
+}
+
+================================================================================
+NOTE IMPORTANTI PER L'IMPLEMENTAZIONE DJANGO
+================================================================================
+
+1. AUTENTICAZIONE JWT
+   - Usa djangorestframework-simplejwt o simili
+   - Il token deve essere valido per almeno 24 ore
+   - Il frontend salva il token in localStorage
+
+2. CORS
+   - Configura django-cors-headers
+   - Permetti richieste da http://localhost:5000 (frontend Vite)
+   - Permetti header Authorization
+
+3. PAGINAZIONE (opzionale ma consigliato)
+   - Per /api/properties/ e /api/cars/ aggiungi paginazione
+   - Limit default: 20 items per pagina
+
+4. VALIDAZIONE
+   - Valida tutti gli input (date, email, rating 1-5, etc)
+   - Ritorna errori chiari in JSON
+
+5. GESTIONE ERRORI
+   Response errori (4xx, 5xx):
+   {
+     "error": "Messaggio errore leggibile"
+   }
+
+6. IMMAGINI
+   - Usa storage cloud (AWS S3, Cloudinary) o media folder Django
+   - Ritorna URL completi nelle response
+
+================================================================================
+ESEMPIO MINIMO DJANGO REST FRAMEWORK
+================================================================================
+
+# settings.py
+INSTALLED_APPS = [
+    'rest_framework',
+    'rest_framework_simplejwt',
+    'corsheaders',
+    # ... tue app
+]
+
+MIDDLEWARE = [
+    'corsheaders.middleware.CorsMiddleware',
+    # ...
+]
+
+CORS_ALLOWED_ORIGINS = [
+    "http://localhost:5000",
+]
+
+REST_FRAMEWORK = {
+    'DEFAULT_AUTHENTICATION_CLASSES': [
+        'rest_framework_simplejwt.authentication.JWTAuthentication',
+    ],
+}
+
+# urls.py principale
+from rest_framework_simplejwt.views import TokenObtainPairView
+
+urlpatterns = [
+    path('api/auth/login/', TokenObtainPairView.as_view()),
+    path('api/properties/', include('properties.urls')),
+    path('api/cars/', include('cars.urls')),
+    path('api/garage/', include('garage.urls')),
+    # ...
+]
+
+================================================================================
+FILE CREATO PER TESINA
+Progetto: ServiceHub Frontend React + Django Backend
+================================================================================
